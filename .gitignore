@@ -1,0 +1,28 @@
+# Local machine config and secrets
+/config/owm.env
+/config/owm.vars
+/config/pfsense.env
+/config/pfsense.vars
+/config/events_extra.txt
+
+# Local host tuning
+/config/atmos_scales.env
+
+# Generated files
+__pycache__/
+*.pyc
+
+# Editor and backup debris
+/.vscode/
+/.codex
+*~
+*.swp
+*.tmp
+*.bak
+*.bak2
+.DS_Store
+**/.comments/
+
+# Local scratch space
+/bak/
+/design/
