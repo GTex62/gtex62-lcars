@@ -144,4 +144,11 @@ if [[ $need_fc -eq 1 ]]; then
   fi
 fi
 
+SOLAR_FETCH="$SCRIPT_DIR/solar_fetch.sh"
+if [[ -x "$SOLAR_FETCH" ]]; then
+  if ! "$SOLAR_FETCH" >/dev/null 2>>"$LOG_FILE"; then
+    echo "$(date -Is) WARN: solar derive failed; keeping old solar cache if present" >> "$LOG_FILE"
+  fi
+fi
+
 exit 0

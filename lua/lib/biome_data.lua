@@ -23,7 +23,9 @@ function M.read_values(biome, meters)
   local pair1_values = pair1.values or {}
   local pair2_values = pair2.values or {}
 
-  local cache_path = util.cache_dir .. "/owm_solar.json"
+  local weather_cache_dir = os.getenv("CONKY_WEATHER_CACHE_DIR")
+  local cache_path = (weather_cache_dir and weather_cache_dir ~= "" and (weather_cache_dir .. "/owm_solar.json"))
+    or (util.cache_dir .. "/owm_solar.json")
   if cache_path and util.file_exists(cache_path) then
     local cmd = string.format([[jq -r '.norm | [.UV,.VI,.IR,.CL,.RAD] | @tsv' %q 2>/dev/null]], cache_path)
     local p = io.popen(cmd, "r")

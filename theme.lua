@@ -20,7 +20,7 @@ theme.meta = {
 }
 
 -- Monitor selection (0 = primary, 1 = secondary)
-theme.monitor_head = 1
+theme.monitor_head = 0
 
 -- Tone palette selection.
 -- Available palettes live in lua/lib/theme-core.lua -> tone_palettes.
