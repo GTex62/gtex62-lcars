@@ -48,7 +48,7 @@ theme.scale = 1.0
 
 -- Screenshot overrides
 theme.screenshot = {
-  wan_ip = "99.88.77.66",
+  wan_ip = "",
 }
 
 -- Global Layout
@@ -72,6 +72,20 @@ theme.labels = scaffold.labels
 ----------------------------------------------------------------
 theme.data = {
   system = {
+    github_traffic = { -- my github_traffic data for fun
+      enabled = true,
+      repo = "GTex62/gtex62-lcars",
+      cache_ttl = 21600,
+      display = {
+        enabled = true,
+        offset_x = 0,
+        offset_y = -30,
+        font = "title_b",
+        type = "technical",
+        role = "tone0",
+        alpha = 1.0,
+      },
+    },
     primary_meter = { -- CPU meter_row
       enabled = true,
       x = -96,

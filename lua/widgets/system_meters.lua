@@ -757,7 +757,25 @@ local function draw_ops_right_boxes(cr, x, y, cfg, theme, s, ref_left_cfg)
     end
 
     if item_text ~= "" then
-      draw_text_center_mid(cr, box_x + (box_w / 2), cy + (item_h / 2), item_text, resolve_font(theme, item.font, theme.fonts.title_b), type_scale[item.type or "data"] or type_scale.data, roles[text_role_name] or roles.tone0 or roles.chassis_dark, 1.0)
+      draw_text_center_mid(cr, box_x + (box_w / 2), cy + (item_h / 2) + px(item.text_offset_y or 0, s), item_text, resolve_font(theme, item.font, theme.fonts.title_b), type_scale[item.type or "data"] or type_scale.data, roles[text_role_name] or roles.tone0 or roles.chassis_dark, 1.0)
+    end
+
+    local sub_text = trim(item.subtext or "")
+    if item.subsource and item.subsource ~= "" then
+      sub_text = select(1, resolve_metric_channel({
+        source = item.subsource,
+        text = item.subtext,
+        fallback_text = item.sub_fallback_text or item.subtext,
+        format = item.sub_format,
+        parse = item.sub_parse,
+      }))
+      if sub_text == "" then
+        sub_text = trim(item.sub_fallback_text or item.subtext or "")
+      end
+    end
+    if sub_text ~= "" then
+      local sub_role_name = item.sub_text_role or text_role_name
+      draw_text_center_mid(cr, box_x + (box_w / 2), cy + (item_h / 2) + px(item.sub_offset_y or -8, s), sub_text, resolve_font(theme, item.sub_font or item.font, theme.fonts.title_b), type_scale[item.sub_type or "technical"] or type_scale.technical, roles[sub_role_name] or roles.tone0 or roles.chassis_dark, item.sub_alpha or 1.0)
     end
 
     if i < #items then
@@ -827,6 +845,39 @@ local function draw_ops_bottom_box(cr, x, y, cfg, theme, s)
   end
 end
 
+local function draw_system_github_traffic(cr, sx, vy, section_data, theme, s)
+  local gh = (section_data or {}).github_traffic or {}
+  if gh.enabled == false then return end
+
+  local display = gh.display or {}
+  if display.enabled == false then return end
+
+  local roles = theme.lcars_roles or {}
+  local type_scale = theme.type or {}
+  local right_boxes = (section_data or {}).right_boxes or {}
+  local box_x = sx + px(right_boxes.x or 0, s)
+  local box_y = vy + px(right_boxes.y or 0, s)
+  local box_w = px(right_boxes.box_width or 96, s)
+  local text = select(1, resolve_metric_channel({
+    source = "${lua_parse github_clones_total_text}",
+    fallback_text = "",
+  }))
+  if text == "" then return end
+
+  local x = box_x + (box_w / 2) + px(display.offset_x or 0, s)
+  local y = box_y + px(display.offset_y or -20, s)
+  draw_text_center_mid(
+    cr,
+    x,
+    y,
+    text,
+    resolve_font(theme, display.font, theme.fonts.title_b),
+    type_scale[display.type or "technical"] or type_scale.technical,
+    roles[display.role or "tone0"] or roles.tone0 or roles.chassis_dark,
+    display.alpha or 1.0
+  )
+end
+
 local function draw_ops_section_data(cr, section_name, left_x, ops_y, ops, theme, s)
   local shell_void = ops.shell_void or {}
   local shell_void_x, shell_void_y = resolve_rect(left_x, ops_y, shell_void, s, { x = 0, y = 0, width = ops.width, height = ops.height })
@@ -852,6 +903,9 @@ local function draw_ops_section_data(cr, section_name, left_x, ops_y, ops, theme
   draw_ops_primary_meter(cr, vx, vy, section_data.gpu_meter, theme, s)
   draw_ops_stack_meter(cr, vx, vy, section_data.containment_meter, theme, s)
   draw_ops_right_boxes(cr, sx, vy, section_data.right_boxes, theme, s, section_data.primary_meter)
+  if section_name == "system" then
+    draw_system_github_traffic(cr, sx, vy, section_data, theme, s)
+  end
   draw_ops_bottom_box(cr, sx, sy, section_data.bottom_box, theme, s)
 end
 

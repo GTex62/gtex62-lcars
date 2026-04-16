@@ -1,0 +1,6 @@
+[Unit]
+Description=Refresh shared GitHub repository traffic cache for Conky suites
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env bash @SUITE_DIR@/scripts/github_traffic_fetch.sh

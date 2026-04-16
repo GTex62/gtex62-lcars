@@ -8,6 +8,7 @@ export CONKY_CACHE_DIR="${CONKY_CACHE_DIR:-$XDG_CACHE_HOME/conky}"              
 CONKY_SUITE_NAME="$(basename "$CONKY_SUITE_DIR")"
 export CONKY_WEATHER_CACHE_DIR="${CONKY_WEATHER_CACHE_DIR:-$CONKY_CACHE_DIR/${CONKY_SUITE_NAME}-weather}"
 export CONKY_AIR_CACHE_DIR="${CONKY_AIR_CACHE_DIR:-$CONKY_CACHE_DIR/${CONKY_SUITE_NAME}-air}"
+export CONKY_GITHUB_CACHE_DIR="${CONKY_GITHUB_CACHE_DIR:-$CONKY_CACHE_DIR/${CONKY_SUITE_NAME}-github}"
 export PFSENSE_HOST="${PFSENSE_HOST:-192.168.40.1}"                                # pfSense host/IP (optional)
 export AP_IPS="${AP_IPS:-192.168.40.4,192.168.40.5,192.168.40.6}"                   # AP IPs (optional)
 export AP_LABELS="${AP_LABELS:-Closet,Office,Great Room}"                          # AP labels (optional)

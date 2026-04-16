@@ -41,6 +41,15 @@ refresh_pfsense_cache() {
   fi
 }
 
+refresh_github_cache() {
+  local fetch_script="$SUITE_DIR/scripts/github_traffic_fetch.sh"
+  if [ -x "$fetch_script" ]; then
+    (
+      "$fetch_script" >/dev/null 2>&1 || true
+    ) &
+  fi
+}
+
 SUITE_NAME="$(basename "$SUITE_DIR")"
 WALLPAPER_DIR="$SUITE_DIR/wallpapers"
 CACHE_LAST="$CACHE_DIR/${SUITE_NAME}-wallpaper"
@@ -99,6 +108,7 @@ WALLPAPER_PATH="$WALLPAPER_DIR/$WALLPAPER_FILE"
 refresh_weather_cache
 refresh_air_cache
 refresh_pfsense_cache
+refresh_github_cache
 conky -c "$SUITE_DIR/widgets/lcars.conky.conf" &
 (
   sleep 1

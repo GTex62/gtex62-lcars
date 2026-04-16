@@ -3,7 +3,9 @@ local M = {}
 
 local HOME = os.getenv("HOME") or ""
 local SUITE_DIR = os.getenv("CONKY_SUITE_DIR") or (HOME .. "/.config/conky/gtex62-lcars")
+local SUITE_NAME = SUITE_DIR:match("([^/]+)$") or "gtex62-lcars"
 local CACHE_DIR = os.getenv("CONKY_CACHE_DIR") or ((os.getenv("XDG_CACHE_HOME") or (HOME .. "/.cache")) .. "/conky")
+local GITHUB_CACHE_DIR = os.getenv("CONKY_GITHUB_SHARED_CACHE_DIR") or (CACHE_DIR .. "/github-traffic")
 local THEME = nil
 local THEME_MTIME = nil
 local THEME_LAST_CHECK = nil
@@ -85,6 +87,16 @@ local function wan_ip_text()
   local raw = file_read_trim(CACHE_DIR .. "/wan_ip")
   if raw == "" then return "(resolving...)" end
   return raw
+end
+
+local function github_clones_total_text()
+  local t = get_theme()
+  local cfg = (((t or {}).data or {}).system or {}).github_traffic or {}
+  if cfg.enabled == false then return "" end
+  local repo = tostring(cfg.repo or "")
+  if repo == "" then return "" end
+  local slug = repo:gsub("[^%w]", "_")
+  return file_read_trim(GITHUB_CACHE_DIR .. "/" .. slug .. ".total")
 end
 
 local function scale(v)
@@ -324,6 +336,7 @@ end
 M.get_theme = get_theme
 M.screenshot_override = screenshot_override
 M.wan_ip_text = wan_ip_text
+M.github_clones_total_text = github_clones_total_text
 M.set_rgba = set_rgba
 M.hex_to_rgba = hex_to_rgba
 M.draw_text_center = draw_text_center
@@ -340,5 +353,6 @@ M.parse_vars_file = parse_vars_file
 M.expand_vars = expand_vars
 M.suite_dir = SUITE_DIR
 M.cache_dir = CACHE_DIR
+M.github_cache_dir = GITHUB_CACHE_DIR
 
 return M

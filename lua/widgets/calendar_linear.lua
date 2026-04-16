@@ -412,6 +412,9 @@ function M.draw(cr, theme, layout)
   local month_col = roles[cal.month_role or "chassis_mid"] or roles.chassis_mid
   local month_cur_col = roles[cal.month_current_role or "chassis_light"] or roles.chassis_light
   local months = { "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC" }
+  cairo_save(cr)
+  cairo_rectangle(cr, cal_x, cal_y, cal_w, cal_h)
+  cairo_clip(cr)
   for m = 1, 12 do
     local start_doy = day_of_year_for_date(string.format("%04d-%02d-01", year, m), year)
     local end_doy = (m < 12) and day_of_year_for_date(string.format("%04d-%02d-01", year, m + 1), year) or (year_days + 1)
@@ -422,6 +425,7 @@ function M.draw(cr, theme, layout)
       draw_text_center_mid(cr, day_to_x(mid), month_y, months[m], month_font, px(cal.month_size or 10, s), (m == today.month) and month_cur_col or month_col, 1.0)
     end
   end
+  cairo_restore(cr)
 
   local spring_doy, summer_doy, autumn_doy, winter_doy = seasonal_boundaries(time_cfg, cal, year)
   local season_font = resolve_font(theme, cal.season_font, theme.fonts.value_c)
@@ -498,6 +502,9 @@ function M.draw(cr, theme, layout)
     end
   end
 
+  cairo_save(cr)
+  cairo_rectangle(cr, cal_x, cal_y, cal_w, cal_h)
+  cairo_clip(cr)
   if cal.season_show_all then
     draw_season_label("WINTER", winter_doy, spring_doy)
     draw_season_label("SPRING", spring_doy, summer_doy)
@@ -516,6 +523,7 @@ function M.draw(cr, theme, layout)
     end
     draw_season_label(label, start_doy, end_doy)
   end
+  cairo_restore(cr)
 
   local dst = cal.dst or {}
   if dst.enabled ~= false then
