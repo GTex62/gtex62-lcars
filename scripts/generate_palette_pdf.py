@@ -32,6 +32,9 @@ PALETTE_RE = re.compile(r"^\s*([a-z0-9_]+)\s*=\s*\{\s*$")
 TONE_RE = re.compile(
     r"^\s*tone([0-4])\s*=\s*\{\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*\}"
 )
+ENERGY_RE = re.compile(
+    r"^\s*energy\s*=\s*\{\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*\}"
+)
 
 
 def rgb_from_floats(r, g, b):
@@ -110,9 +113,14 @@ def parse_palettes():
             current_palette["tones"][f"tone{idx}"] = rgb_from_floats(r, g, b)
             continue
 
+        energy_match = ENERGY_RE.match(line)
+        if current_palette and energy_match:
+            r, g, b = energy_match.groups()
+            current_palette["tones"]["energy"] = rgb_from_floats(r, g, b)
+            continue
+
         if current_palette and line.strip() == "},":
-            if len(current_palette["tones"]) == 5:
-                current_palette = None
+            current_palette = None
 
     return groups
 
@@ -140,8 +148,7 @@ def draw_group_header(draw, fonts, y, name):
 def draw_palette_row(draw, fonts, y, palette):
     draw.text((MARGIN_X, y + 6), palette["name"], font=fonts["name"], fill=TEXT_COLOR)
     x = MARGIN_X + 270
-    for idx in range(5):
-        tone_name = f"tone{idx}"
+    for tone_name in [f"tone{idx}" for idx in range(5)] + ["energy"]:
         rgb = palette["tones"][tone_name]
         hex_code = hex_from_rgb(rgb)
         draw.rounded_rectangle(
