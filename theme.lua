@@ -2124,10 +2124,11 @@ theme.data.earth_globe = {
     enabled = true,
     role = "chassis_dark",
     alpha = 1.0,
-    point_radius = 2.4,  -- dot size
-    sample_step_deg = 3, -- dot density/grid resolution
-    mode = "globe_locked",
-    layer = "front",     -- front or back
+    point_radius = 2.4,     -- dot size
+    sample_step_deg = 3,    -- dot density/grid resolution
+    mode = "solar_correct", -- solar_correct, globe_locked, startup_locked
+    solar_update_seconds = 300,
+    layer = "front",        -- front or back
   },
   rotation = {
     enabled = true,

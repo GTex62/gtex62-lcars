@@ -30,6 +30,10 @@ local SUN_OWM_CACHE = {
   updates = nil,
   theta = nil,
 }
+local SOLAR_SPIN_CACHE = {
+  bucket = nil,
+  spin = nil,
+}
 local SKY_CACHE_UPDATES = 240
 local SUN_OWM_CACHE_UPDATES = 240
 
@@ -436,14 +440,24 @@ function M.draw(cr, theme, layout)
   local rotation = cfg.rotation or {}
   local spin = 0
   local initial_spin = 0
+  local now = os.time()
+  local night_cfg = cfg.night or {}
+  local solar_update_seconds = math.max(1, tonumber(night_cfg.solar_update_seconds) or 60)
+  local real_spin
+  do
+    local bucket = math.floor(now / solar_update_seconds)
+    if SOLAR_SPIN_CACHE.bucket ~= bucket or SOLAR_SPIN_CACHE.spin == nil then
+      local utc = os.date("!*t", now)
+      local utc_seconds = ((utc.hour or 0) * 3600) + ((utc.min or 0) * 60) + (utc.sec or 0)
+      SOLAR_SPIN_CACHE.bucket = bucket
+      SOLAR_SPIN_CACHE.spin = math.pi - ((utc_seconds / 86400) * (2 * math.pi))
+    end
+    real_spin = SOLAR_SPIN_CACHE.spin
+  end
   if rotation.enabled ~= false then
     local period = tonumber(rotation.period_seconds) or 86400
     local offset_deg = tonumber(rotation.offset_deg) or 0
     if period > 0 then
-      local now = os.time()
-      local utc = os.date("!*t", now)
-      local utc_seconds = ((utc.hour or 0) * 3600) + ((utc.min or 0) * 60) + (utc.sec or 0)
-      local real_spin = math.pi - ((utc_seconds / 86400) * (2 * math.pi))
       local rot_key = table.concat({
         tostring(period),
         tostring(offset_deg),
@@ -471,20 +485,10 @@ function M.draw(cr, theme, layout)
 
   local f = persp * r
 
-  local function set_stroke()
-    cairo_set_source_rgba(cr, col[1], col[2], col[3], alpha)
-    cairo_set_line_width(cr, stroke_w)
-  end
-
-  local function project(x, y, z)
-    local scale = f / (f + z)
-    return cx - (x * scale), cy - (y * scale)
-  end
-
-  local function rotate_point(x, y, z)
-    if spin ~= 0 then
-      local cs = math.cos(spin)
-      local ss = math.sin(spin)
+  local function orient_point(x, y, z, spin_angle)
+    if spin_angle and spin_angle ~= 0 then
+      local cs = math.cos(spin_angle)
+      local ss = math.sin(spin_angle)
       local rx = (x * cs) + (z * ss)
       local rz = (-x * ss) + (z * cs)
       x, z = rx, rz
@@ -496,6 +500,21 @@ function M.draw(cr, theme, layout)
       local ry = (x * sa) + (y * ca)
       x, y = rx, ry
     end
+    return x, y, z
+  end
+
+  local function set_stroke()
+    cairo_set_source_rgba(cr, col[1], col[2], col[3], alpha)
+    cairo_set_line_width(cr, stroke_w)
+  end
+
+  local function project(x, y, z)
+    local scale = f / (f + z)
+    return cx - (x * scale), cy - (y * scale)
+  end
+
+  local function rotate_point(x, y, z)
+    x, y, z = orient_point(x, y, z, spin)
     if tilt == 0 then
       return x, y, z
     end
@@ -924,10 +943,13 @@ function M.draw(cr, theme, layout)
     local point_r = px(night.point_radius or 2.6, s)
     if point_r <= 0 then return end
     local mode = tostring(night.mode or "globe_locked")
-    local sun_x, sun_y, sun_z = 1, 0, 0
-    if mode == "globe_locked" then
-      sun_x = math.cos(initial_spin)
-      sun_z = math.sin(initial_spin)
+    local light_spin = spin
+    if mode == "solar_correct" then
+      light_spin = real_spin
+    elseif mode == "globe_locked" then
+      light_spin = spin
+    elseif mode == "startup_locked" then
+      light_spin = initial_spin
     end
     cairo_save(cr)
     cairo_new_path(cr)
@@ -938,7 +960,8 @@ function M.draw(cr, theme, layout)
       local lx = r * pt.x
       local ly = r * pt.y
       local lz = r * pt.z
-      local lit = (lx * sun_x) + (ly * sun_y) + (lz * sun_z)
+      local wx, wy, wz = orient_point(lx, ly, lz, light_spin)
+      local lit = wx
       local x, y, z = rotate_point(lx, ly, lz)
       if z >= 0 and lit < 0 then
         local sx, sy = project(x, y, z)
