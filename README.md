@@ -1,5 +1,11 @@
 # gtex62-lcars
 
+> **⚠️ Retired — no longer maintained.**
+> This suite has been superseded by [`gtex62-lcars-e`](https://github.com/GTex62/gtex62-lcars-e),
+> the core-native rebuild running on [`gtex62-core`](https://github.com/GTex62/gtex62-core). This repository
+> stays up as-is — clone or download it freely — but it will receive no further commits, fixes, or releases.
+> New installs should start with `gtex62-lcars-e` instead.
+
 Conky suite focused on a single widescreen LCARS chassis with OPS / System telemetry, a live Central Core, a full Environmental section, METAR / TAF text, a Station Model, and an animated Earth globe overlay.
 
 ## Table of Contents
